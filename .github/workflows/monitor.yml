@@ -3,7 +3,7 @@ name: Monitor certification vouchers
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 0,12 * * *'
   workflow_dispatch:
     inputs:
       mode:

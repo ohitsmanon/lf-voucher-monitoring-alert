@@ -1,0 +1,21 @@
+{
+  "minimum_discount": 50,
+  "scope": "all_bundles",
+  "include_terms": [],
+  "official_discovery": [
+    "https://training.linuxfoundation.org/blog/",
+    "https://training.linuxfoundation.org/"
+  ],
+  "official_campaigns": [
+    "https://training.linuxfoundation.org/december-2026-promo/",
+    "https://training.linuxfoundation.org/post-cyber-week-2026/",
+    "https://training.linuxfoundation.org/cyber-week-2026-cncf/"
+  ],
+  "trackers": [
+    "https://github.com/techiescamp/linux-foundation-coupon",
+    "https://github.com/techiescamp/black-friday-deals",
+    "https://kube.promo/",
+    "https://kube.promo/provider/linux-foundation-coupons/"
+  ],
+  "max_discovered_pages": 18
+}

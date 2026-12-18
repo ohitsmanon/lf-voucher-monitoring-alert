@@ -1,0 +1,60 @@
+
+name: Monitor certification vouchers
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'scan = real alerts; dry-run = logs only; test = send a test alert'
+        type: choice
+        options:
+          - dry-run
+          - test
+          - scan
+        default: dry-run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voucher-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Scan or test notifications
+        env:
+          MODE: ${{ inputs.mode || 'scan' }}
+          NTFY_URL: ${{ secrets.NTFY_URL }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python monitor.py --mode "$MODE"
+
+      - name: Persist alert history
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain -- state/alerts.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/alerts.json
+            git commit -m "Update voucher notification history"
+            git push
+          fi
